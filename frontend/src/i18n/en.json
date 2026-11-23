@@ -1,0 +1,18 @@
+{
+  "appName": "MockForge",
+  "tagline": "AI-powered API mocking & simulation",
+  "projects": "Projects",
+  "createProject": "Create project",
+  "name": "Name",
+  "description": "Description",
+  "apis": "APIs",
+  "scenarios": "Scenarios",
+  "logs": "Request logs",
+  "importOpenApi": "Import OpenAPI",
+  "language": "Language",
+  "save": "Save",
+  "refresh": "Refresh",
+  "mockBase": "Mock base path",
+  "empty": "No projects yet",
+  "health": "Health"
+}

@@ -1,0 +1,58 @@
+package com.mockforge.scenario;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "mf_scenario")
+public class ScenarioEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(name = "project_id", nullable = false)
+    private Long projectId;
+    @Column(name = "endpoint_id", nullable = false)
+    private Long endpointId;
+    @Column(nullable = false, length = 200)
+    private String name;
+    @Column(nullable = false)
+    private Integer priority = 100;
+    @Column(name = "status_code", nullable = false)
+    private Integer statusCode = 200;
+    @Column(name = "delay_ms", nullable = false)
+    private Integer delayMs = 0;
+    @Lob
+    @Column(name = "response_headers_json")
+    private String responseHeadersJson;
+    @Lob
+    @Column(name = "response_body_json")
+    private String responseBodyJson;
+    @Column(nullable = false)
+    private Boolean enabled = true;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Long getProjectId() { return projectId; }
+    public void setProjectId(Long projectId) { this.projectId = projectId; }
+    public Long getEndpointId() { return endpointId; }
+    public void setEndpointId(Long endpointId) { this.endpointId = endpointId; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public Integer getPriority() { return priority; }
+    public void setPriority(Integer priority) { this.priority = priority; }
+    public Integer getStatusCode() { return statusCode; }
+    public void setStatusCode(Integer statusCode) { this.statusCode = statusCode; }
+    public Integer getDelayMs() { return delayMs; }
+    public void setDelayMs(Integer delayMs) { this.delayMs = delayMs; }
+    public String getResponseHeadersJson() { return responseHeadersJson; }
+    public void setResponseHeadersJson(String responseHeadersJson) { this.responseHeadersJson = responseHeadersJson; }
+    public String getResponseBodyJson() { return responseBodyJson; }
+    public void setResponseBodyJson(String responseBodyJson) { this.responseBodyJson = responseBodyJson; }
+    public Boolean getEnabled() { return enabled; }
+    public void setEnabled(Boolean enabled) { this.enabled = enabled; }
+}

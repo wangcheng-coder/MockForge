@@ -1,0 +1,102 @@
+package com.mockforge.mock;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mockforge.log.HeaderMasker;
+import com.mockforge.log.RequestLogEntity;
+import com.mockforge.log.RequestLogRepository;
+import com.mockforge.openapi.ApiEndpointEntity;
+import com.mockforge.openapi.ApiEndpointRepository;
+import com.mockforge.scenario.ScenarioEntity;
+import com.mockforge.scenario.ScenarioRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class MockRuntimeController {
+    private final ApiEndpointRepository endpointRepository;
+    private final ScenarioRepository scenarioRepository;
+    private final RequestLogRepository logRepository;
+    private final ObjectMapper objectMapper;
+
+    public MockRuntimeController(
+            ApiEndpointRepository endpointRepository,
+            ScenarioRepository scenarioRepository,
+            RequestLogRepository logRepository,
+            ObjectMapper objectMapper) {
+        this.endpointRepository = endpointRepository;
+        this.scenarioRepository = scenarioRepository;
+        this.logRepository = logRepository;
+        this.objectMapper = objectMapper;
+    }
+
+    @RequestMapping("/m/{projectId}/**")
+    public ResponseEntity<String> handle(@PathVariable Long projectId, HttpServletRequest request) throws Exception {
+        long start = System.currentTimeMillis();
+        String method = request.getMethod().toUpperCase();
+        String fullPath = request.getRequestURI();
+        String prefix = "/m/" + projectId;
+        String path = fullPath.substring(prefix.length());
+        if (path.isEmpty()) {
+            path = "/";
+        }
+
+        ApiEndpointEntity matched = null;
+        for (ApiEndpointEntity ep : endpointRepository.findByProjectIdAndMethod(projectId, method)) {
+            if (PathMatcher.matches(ep.getPath(), path)) {
+                matched = ep;
+                break;
+            }
+        }
+
+        ScenarioEntity scenario = null;
+        if (matched != null) {
+            List<ScenarioEntity> scenarios = scenarioRepository.findByEndpointIdAndEnabledTrueOrderByPriorityAsc(matched.getId());
+            if (!scenarios.isEmpty()) {
+                scenario = scenarios.get(0);
+            }
+        }
+
+        int status = scenario == null ? 404 : scenario.getStatusCode();
+        String body = scenario == null
+                ? "{\"error\":\"No matching mock endpoint\",\"method\":\"" + method + "\",\"path\":\"" + path + "\"}"
+                : (scenario.getResponseBodyJson() == null ? "{}" : scenario.getResponseBodyJson());
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
+        if (scenario != null && scenario.getResponseHeadersJson() != null) {
+            Map<String, String> map = objectMapper.readValue(scenario.getResponseHeadersJson(), new TypeReference<>() {});
+            map.forEach(headers::set);
+        }
+        if (scenario != null && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
+            Thread.sleep(Math.min(scenario.getDelayMs(), 10000));
+        }
+
+        Map<String, String> reqHeaders = new HashMap<>();
+        Enumeration<String> names = request.getHeaderNames();
+        while (names.hasMoreElements()) {
+            String name = names.nextElement();
+            reqHeaders.put(name, request.getHeader(name));
+        }
+        RequestLogEntity log = new RequestLogEntity();
+        log.setProjectId(projectId);
+        log.setMethod(method);
+        log.setPath(path);
+        log.setStatusCode(status);
+        log.setMatchedScenarioId(scenario == null ? null : scenario.getId());
+        log.setDurationMs(System.currentTimeMillis() - start);
+        log.setRequestHeadersJson(objectMapper.writeValueAsString(HeaderMasker.mask(reqHeaders)));
+        log.setCreatedAt(Instant.now());
+        logRepository.save(log);
+
+        return ResponseEntity.status(status).headers(headers).body(body);
+    }
+}

@@ -1,0 +1,48 @@
+# MockForge
+
+AI-Powered API Mocking, Test Data Generation & API Simulation Platform.
+
+MockForge helps teams generate mock servers from OpenAPI, craft scenarios, simulate failures/latency, and expose capabilities to AI agents through MCP-style tools.
+
+## What works in 0.1.0
+
+- Project CRUD
+- OpenAPI 3.x JSON/YAML import with preview
+- Working mock runtime under `/m/{projectId}/**`
+- Scenario engine (priority, delay, status/body)
+- Request logs with sensitive header masking
+- Deterministic schema/example-based mock data (AI optional)
+- MCP-style HTTP tools under `/api/mcp/tools`
+- English + zh-CN UI
+
+## Stack
+
+- Java 17 + Spring Boot 3.2
+- React + TypeScript + Vite
+- H2 (local default) / PostgreSQL (Docker Compose)
+- Flyway, springdoc-openapi
+
+> ADR: the development machine provides JDK 17. Spring Boot 3.2 on Java 17 is the documented MVP choice until JDK 21 is available.
+
+## Quick start
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+API: http://localhost:8080  
+UI (dev): `cd frontend && npm install && npm run dev` → http://localhost:5173  
+Mock example: `GET http://localhost:8080/m/{projectId}/pets`
+
+```bash
+docker compose up --build
+```
+
+## MCP tools
+
+See [docs/mcp/README.md](docs/mcp/README.md).
+
+## License
+
+Apache-2.0

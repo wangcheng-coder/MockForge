@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mockforge
+      POSTGRES_USER: mockforge
+      POSTGRES_PASSWORD: mockforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - mf_pg:/var/lib/postgresql/data
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mockforge
+      SPRING_DATASOURCE_USERNAME: mockforge
+      SPRING_DATASOURCE_PASSWORD: mockforge
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+volumes:
+  mf_pg:

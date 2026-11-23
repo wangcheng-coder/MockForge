@@ -1,0 +1,18 @@
+{
+  "appName": "MockForge",
+  "tagline": "AI 驱动的 API Mock 与仿真平台",
+  "projects": "项目",
+  "createProject": "创建项目",
+  "name": "名称",
+  "description": "描述",
+  "apis": "接口",
+  "scenarios": "场景",
+  "logs": "请求日志",
+  "importOpenApi": "导入 OpenAPI",
+  "language": "语言",
+  "save": "保存",
+  "refresh": "刷新",
+  "mockBase": "Mock 基础路径",
+  "empty": "暂无项目",
+  "health": "健康检查"
+}
