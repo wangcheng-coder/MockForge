@@ -71,7 +71,11 @@ public class MockRuntimeController {
         int status = scenario == null ? 404 : scenario.getStatusCode();
         String body = scenario == null
                 ? "{\"error\":\"No matching mock endpoint\",\"method\":\"" + method + "\",\"path\":\"" + path + "\"}"
-                : (scenario.getResponseBodyJson() == null ? "{}" : scenario.getResponseBodyJson());
+                : ResponseTemplate.render(
+                        scenario.getResponseBodyJson() == null ? "{}" : scenario.getResponseBodyJson(),
+                        method,
+                        path,
+                        request.getParameterMap());
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
         if (scenario != null && scenario.getResponseHeadersJson() != null) {
