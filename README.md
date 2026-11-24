@@ -9,7 +9,7 @@ MockForge helps teams generate mock servers from OpenAPI, craft scenarios, simul
 - Project CRUD
 - OpenAPI 3.x JSON/YAML import with preview
 - Working mock runtime under `/m/{projectId}/**`
-- Scenario engine (priority, delay, status/body). Response bodies may fill `{{request.method}}`, `{{request.path}}`, and `{{request.query.name}}`. Other braces stay as text.
+- Scenario engine (priority, delay, status/body). A scenario can require query parameters via `matchQueryJson`; the first matching scenario wins, and a blank match is the fallback. Response bodies may fill `{{request.method}}`, `{{request.path}}`, and `{{request.query.name}}`. Other braces stay as text.
 - Request logs with sensitive header masking
 - Deterministic schema/example-based mock data (AI optional)
 - MCP-style HTTP tools under `/api/mcp/tools`

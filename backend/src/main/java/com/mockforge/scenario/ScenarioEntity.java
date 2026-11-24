@@ -35,6 +35,9 @@ public class ScenarioEntity {
     private String responseBodyJson;
     @Column(nullable = false)
     private Boolean enabled = true;
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "match_query_json", columnDefinition = "text")
+    private String matchQueryJson;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -56,4 +59,6 @@ public class ScenarioEntity {
     public void setResponseBodyJson(String responseBodyJson) { this.responseBodyJson = responseBodyJson; }
     public Boolean getEnabled() { return enabled; }
     public void setEnabled(Boolean enabled) { this.enabled = enabled; }
+    public String getMatchQueryJson() { return matchQueryJson; }
+    public void setMatchQueryJson(String matchQueryJson) { this.matchQueryJson = matchQueryJson; }
 }

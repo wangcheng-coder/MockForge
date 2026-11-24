@@ -40,6 +40,7 @@ public class ScenarioController {
         e.setResponseHeadersJson(req.responseHeadersJson() == null ? "{\"Content-Type\":\"application/json\"}" : req.responseHeadersJson());
         e.setResponseBodyJson(req.responseBodyJson() == null ? "{}" : req.responseBodyJson());
         e.setEnabled(req.enabled() == null || req.enabled());
+        e.setMatchQueryJson(req.matchQueryJson());
         return repository.save(e);
     }
 
@@ -56,6 +57,7 @@ public class ScenarioController {
         e.setResponseHeadersJson(req.responseHeadersJson());
         e.setResponseBodyJson(req.responseBodyJson());
         e.setEnabled(req.enabled());
+        e.setMatchQueryJson(req.matchQueryJson());
         return repository.save(e);
     }
 
@@ -67,5 +69,6 @@ public class ScenarioController {
             Integer delayMs,
             String responseHeadersJson,
             String responseBodyJson,
-            Boolean enabled) {}
+            Boolean enabled,
+            String matchQueryJson) {}
 }

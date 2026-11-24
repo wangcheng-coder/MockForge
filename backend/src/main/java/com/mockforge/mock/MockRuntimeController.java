@@ -63,9 +63,7 @@ public class MockRuntimeController {
         ScenarioEntity scenario = null;
         if (matched != null) {
             List<ScenarioEntity> scenarios = scenarioRepository.findByEndpointIdAndEnabledTrueOrderByPriorityAsc(matched.getId());
-            if (!scenarios.isEmpty()) {
-                scenario = scenarios.get(0);
-            }
+            scenario = ScenarioSelector.select(scenarios, request.getParameterMap(), objectMapper);
         }
 
         int status = scenario == null ? 404 : scenario.getStatusCode();
