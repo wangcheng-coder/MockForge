@@ -5,8 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 
 @Entity
@@ -27,8 +28,8 @@ public class RequestLogEntity {
     private Long matchedScenarioId;
     @Column(name = "duration_ms", nullable = false)
     private Long durationMs;
-    @Lob
-    @Column(name = "request_headers_json")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "request_headers_json", columnDefinition = "text")
     private String requestHeadersJson;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;

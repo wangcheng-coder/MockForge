@@ -5,8 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "mf_api_endpoint")
@@ -24,14 +25,14 @@ public class ApiEndpointEntity {
     private String operationId;
     @Column(length = 500)
     private String summary;
-    @Lob
-    @Column(name = "request_schema_json")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "request_schema_json", columnDefinition = "text")
     private String requestSchemaJson;
-    @Lob
-    @Column(name = "response_schema_json")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "response_schema_json", columnDefinition = "text")
     private String responseSchemaJson;
-    @Lob
-    @Column(name = "example_json")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "example_json", columnDefinition = "text")
     private String exampleJson;
 
     public Long getId() { return id; }

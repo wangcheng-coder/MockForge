@@ -13,9 +13,9 @@ CREATE TABLE mf_api_endpoint (
   path VARCHAR(500) NOT NULL,
   operation_id VARCHAR(200),
   summary VARCHAR(500),
-  request_schema_json CLOB,
-  response_schema_json CLOB,
-  example_json CLOB,
+  request_schema_json text,
+  response_schema_json text,
+  example_json text,
   CONSTRAINT fk_api_project FOREIGN KEY (project_id) REFERENCES mf_project(id) ON DELETE CASCADE
 );
 
@@ -27,8 +27,8 @@ CREATE TABLE mf_scenario (
   priority INT NOT NULL DEFAULT 100,
   status_code INT NOT NULL DEFAULT 200,
   delay_ms INT NOT NULL DEFAULT 0,
-  response_headers_json CLOB,
-  response_body_json CLOB,
+  response_headers_json text,
+  response_body_json text,
   enabled BOOLEAN NOT NULL DEFAULT TRUE,
   CONSTRAINT fk_scenario_project FOREIGN KEY (project_id) REFERENCES mf_project(id) ON DELETE CASCADE,
   CONSTRAINT fk_scenario_endpoint FOREIGN KEY (endpoint_id) REFERENCES mf_api_endpoint(id) ON DELETE CASCADE
@@ -42,6 +42,6 @@ CREATE TABLE mf_request_log (
   status_code INT NOT NULL,
   matched_scenario_id BIGINT,
   duration_ms BIGINT NOT NULL,
-  request_headers_json CLOB,
+  request_headers_json text,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL
 );

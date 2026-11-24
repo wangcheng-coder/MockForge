@@ -5,8 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "mf_scenario")
@@ -26,11 +27,11 @@ public class ScenarioEntity {
     private Integer statusCode = 200;
     @Column(name = "delay_ms", nullable = false)
     private Integer delayMs = 0;
-    @Lob
-    @Column(name = "response_headers_json")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "response_headers_json", columnDefinition = "text")
     private String responseHeadersJson;
-    @Lob
-    @Column(name = "response_body_json")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "response_body_json", columnDefinition = "text")
     private String responseBodyJson;
     @Column(nullable = false)
     private Boolean enabled = true;

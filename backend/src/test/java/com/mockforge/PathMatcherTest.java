@@ -12,5 +12,6 @@ class PathMatcherTest {
         assertTrue(PathMatcher.matches("/pets", "/pets"));
         assertTrue(PathMatcher.matches("/pets/{id}", "/pets/42"));
         assertFalse(PathMatcher.matches("/pets/{id}", "/pets/42/details"));
+        assertTrue(PathMatcher.placeholderCount("/pets/search") < PathMatcher.placeholderCount("/pets/{id}"));
     }
 }

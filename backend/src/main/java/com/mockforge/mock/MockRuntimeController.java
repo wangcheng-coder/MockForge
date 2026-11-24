@@ -52,9 +52,11 @@ public class MockRuntimeController {
 
         ApiEndpointEntity matched = null;
         for (ApiEndpointEntity ep : endpointRepository.findByProjectIdAndMethod(projectId, method)) {
-            if (PathMatcher.matches(ep.getPath(), path)) {
+            if (!PathMatcher.matches(ep.getPath(), path)) {
+                continue;
+            }
+            if (matched == null || PathMatcher.placeholderCount(ep.getPath()) < PathMatcher.placeholderCount(matched.getPath())) {
                 matched = ep;
-                break;
             }
         }
 

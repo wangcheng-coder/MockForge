@@ -31,6 +31,19 @@ public final class PathMatcher {
         return Pattern.compile(sb.toString()).matcher(normalizedActual).matches();
     }
 
+    public static int placeholderCount(String pattern) {
+        if (pattern == null) {
+            return Integer.MAX_VALUE;
+        }
+        int count = 0;
+        for (int i = 0; i < pattern.length(); i++) {
+            if (pattern.charAt(i) == '{') {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private static String normalize(String path) {
         if (path.isEmpty()) {
             return "/";
