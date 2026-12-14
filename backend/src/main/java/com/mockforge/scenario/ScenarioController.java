@@ -46,6 +46,7 @@ public class ScenarioController {
         e.setStickyCookie(req.stickyCookie());
         e.setRateLimit(req.rateLimit() == null ? 0 : req.rateLimit());
         e.setMaxBodyBytes(req.maxBodyBytes() == null ? 0 : req.maxBodyBytes());
+        e.setEchoQuery(blankToNull(req.echoQuery()));
         return repository.save(e);
     }
 
@@ -68,7 +69,15 @@ public class ScenarioController {
         e.setStickyCookie(req.stickyCookie());
         e.setRateLimit(req.rateLimit() == null ? 0 : req.rateLimit());
         e.setMaxBodyBytes(req.maxBodyBytes() == null ? 0 : req.maxBodyBytes());
+        e.setEchoQuery(blankToNull(req.echoQuery()));
         return repository.save(e);
+    }
+
+    private static String blankToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     public record CreateRequest(
@@ -85,5 +94,6 @@ public class ScenarioController {
             String matchHeadersJson,
             String stickyCookie,
             Integer rateLimit,
-            Integer maxBodyBytes) {}
+            Integer maxBodyBytes,
+            String echoQuery) {}
 }

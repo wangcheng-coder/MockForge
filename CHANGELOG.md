@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11 — 2026-12-14
+
+### Added
+- A scenario can set `echoQuery` to a query parameter name. The mock response adds `X-Mock-Query` with that parameter's first value. A missing parameter sends an empty value. A blank name, or a name that is not a token, does not add the header. The response body is unchanged.
+
 ## 0.1.10 — 2026-12-14
 
 ### Added

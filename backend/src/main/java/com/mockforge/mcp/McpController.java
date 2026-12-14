@@ -72,7 +72,8 @@ public class McpController {
                             a.get("matchHeadersJson") == null ? null : String.valueOf(a.get("matchHeadersJson")),
                             a.get("stickyCookie") == null ? null : String.valueOf(a.get("stickyCookie")),
                             a.get("rateLimit") == null ? 0 : ((Number) a.get("rateLimit")).intValue(),
-                            a.get("maxBodyBytes") == null ? 0 : ((Number) a.get("maxBodyBytes")).intValue()));
+                            a.get("maxBodyBytes") == null ? 0 : ((Number) a.get("maxBodyBytes")).intValue(),
+                            a.get("echoQuery") == null ? null : String.valueOf(a.get("echoQuery"))));
             case "get_mock_logs" -> logRepository.findTop100ByProjectIdOrderByCreatedAtDesc(longArg(a, "projectId"));
             default -> Map.of("error", "Unknown tool", "name", name);
         };

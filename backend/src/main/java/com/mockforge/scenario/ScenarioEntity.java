@@ -50,6 +50,8 @@ public class ScenarioEntity {
     private Integer rateLimit = 0;
     @Column(name = "max_body_bytes", nullable = false)
     private Integer maxBodyBytes = 0;
+    @Column(name = "echo_query", length = 80)
+    private String echoQuery;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -83,4 +85,6 @@ public class ScenarioEntity {
     public void setRateLimit(Integer rateLimit) { this.rateLimit = rateLimit; }
     public Integer getMaxBodyBytes() { return maxBodyBytes; }
     public void setMaxBodyBytes(Integer maxBodyBytes) { this.maxBodyBytes = maxBodyBytes; }
+    public String getEchoQuery() { return echoQuery; }
+    public void setEchoQuery(String echoQuery) { this.echoQuery = echoQuery; }
 }

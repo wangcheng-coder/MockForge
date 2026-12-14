@@ -118,6 +118,9 @@ public class MockRuntimeController {
             Map<String, String> map = objectMapper.readValue(scenario.getResponseHeadersJson(), new TypeReference<>() {});
             map.forEach(headers::set);
         }
+        if (scenario != null) {
+            QueryEcho.header(request.getParameterMap(), scenario.getEchoQuery()).forEach(headers::set);
+        }
         if (scenario != null && status != 429 && status != BodyLimit.STATUS && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
             Thread.sleep(Math.min(scenario.getDelayMs(), 10000));
         }
