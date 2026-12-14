@@ -1,10 +1,14 @@
 package com.mockforge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mockforge.mock.JsonBodyPath;
 import com.mockforge.mock.ResponseTemplate;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class ResponseTemplateTest {
@@ -82,5 +86,24 @@ class ResponseTemplateTest {
                 json,
                 Map.of("X-Tenant", "acme"));
         assertEquals("{\"body\":{\"q\":\"{{request.header.X-Tenant}}\"},\"tenant\":\"acme\"}", rendered);
+    }
+
+    @Test
+    void fillsEachUuidAndLeavesCopiedRequestTextUntouched() {
+        String rendered = ResponseTemplate.render(
+                "{\"a\":\"{{uuid}}\",\"b\":\"{{uuid}}\",\"raw\":\"{{7*7}}\",\"body\":{{request.body}},\"tenant\":\"{{request.header.X-Tenant}}\"}",
+                "POST",
+                "/pets",
+                Map.of(),
+                Map.of(),
+                "{\"id\":\"{{uuid}}\"}",
+                Map.of("X-Tenant", "{{uuid}}"));
+        Matcher matcher = Pattern.compile(
+                        "\\{\"a\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\","
+                                + "\"b\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\","
+                                + "\"raw\":\"\\{\\{7\\*7\\}\\}\",\"body\":\\{\"id\":\"\\{\\{uuid\\}\\}\"\\},\"tenant\":\"\\{\\{uuid\\}\\}\"\\}")
+                .matcher(rendered);
+        assertTrue(matcher.matches());
+        assertNotEquals(matcher.group(1), matcher.group(2));
     }
 }

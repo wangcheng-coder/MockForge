@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 — 2026-12-14
+
+### Added
+- Response bodies can fill `{{uuid}}`. Each placeholder becomes a new random UUID. Text copied from the raw request body or from a request header is not scanned for this placeholder.
+
 ## 0.1.4 — 2026-12-14
 
 ### Added

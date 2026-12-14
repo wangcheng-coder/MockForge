@@ -1,11 +1,13 @@
 package com.mockforge.mock;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class ResponseTemplate {
+    private static final Pattern UUID_TOKEN = Pattern.compile("\\{\\{uuid\\}\\}");
     private static final Pattern QUERY = Pattern.compile("\\{\\{request\\.query\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern PATH_VAR = Pattern.compile("\\{\\{path\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern HEADER = Pattern.compile("\\{\\{request\\.header\\.([A-Za-z0-9_-]+)\\}\\}");
@@ -43,7 +45,7 @@ public final class ResponseTemplate {
         if (body == null || !body.contains("{{")) {
             return body;
         }
-        String rendered = body
+        String rendered = replaceUuids(body)
                 .replace("{{request.method}}", method == null ? "" : method)
                 .replace("{{request.path}}", path == null ? "" : path);
         rendered = replace(QUERY, rendered, name -> {
@@ -61,6 +63,16 @@ public final class ResponseTemplate {
         String rawBody = requestBody == null ? "" : requestBody;
         rendered = rendered.replace("{{request.body}}", rawBody);
         return replace(BODY_PATH, rendered, expr -> JsonBodyPath.read(rawBody, expr.trim()));
+    }
+
+    private static String replaceUuids(String input) {
+        Matcher matcher = UUID_TOKEN.matcher(input);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(out, Matcher.quoteReplacement(UUID.randomUUID().toString()));
+        }
+        matcher.appendTail(out);
+        return out.toString();
     }
 
     private static String headerValue(Map<String, String> headers, String name) {
