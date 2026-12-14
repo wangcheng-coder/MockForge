@@ -60,10 +60,17 @@ public class MockRuntimeController {
             }
         }
 
+        Map<String, String> reqHeaders = new HashMap<>();
+        Enumeration<String> names = request.getHeaderNames();
+        while (names.hasMoreElements()) {
+            String name = names.nextElement();
+            reqHeaders.put(name, request.getHeader(name));
+        }
+
         ScenarioEntity scenario = null;
         if (matched != null) {
             List<ScenarioEntity> scenarios = scenarioRepository.findByEndpointIdAndEnabledTrueOrderByPriorityAsc(matched.getId());
-            scenario = ScenarioSelector.select(scenarios, request.getParameterMap(), objectMapper);
+            scenario = ScenarioSelector.select(scenarios, request.getParameterMap(), reqHeaders, objectMapper);
         }
 
         int status = scenario == null ? 404 : scenario.getStatusCode();
@@ -84,12 +91,6 @@ public class MockRuntimeController {
             Thread.sleep(Math.min(scenario.getDelayMs(), 10000));
         }
 
-        Map<String, String> reqHeaders = new HashMap<>();
-        Enumeration<String> names = request.getHeaderNames();
-        while (names.hasMoreElements()) {
-            String name = names.nextElement();
-            reqHeaders.put(name, request.getHeader(name));
-        }
         RequestLogEntity log = new RequestLogEntity();
         log.setProjectId(projectId);
         log.setMethod(method);

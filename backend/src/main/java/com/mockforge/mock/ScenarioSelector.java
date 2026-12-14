@@ -3,7 +3,9 @@ package com.mockforge.mock;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockforge.scenario.ScenarioEntity;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -11,11 +13,20 @@ public final class ScenarioSelector {
     private ScenarioSelector() {}
 
     public static ScenarioEntity select(List<ScenarioEntity> scenarios, Map<String, String[]> query, ObjectMapper mapper) {
+        return select(scenarios, query, Map.of(), mapper);
+    }
+
+    public static ScenarioEntity select(
+            List<ScenarioEntity> scenarios,
+            Map<String, String[]> query,
+            Map<String, String> headers,
+            ObjectMapper mapper) {
         if (scenarios == null) {
             return null;
         }
         for (ScenarioEntity scenario : scenarios) {
-            if (matches(scenario.getMatchQueryJson(), query, mapper)) {
+            if (matches(scenario.getMatchQueryJson(), query, mapper)
+                    && matchesHeaders(scenario.getMatchHeadersJson(), headers, mapper)) {
                 return scenario;
             }
         }
@@ -38,6 +49,39 @@ public final class ScenarioSelector {
         for (Map.Entry<String, String> entry : expected.entrySet()) {
             String[] actual = query == null ? null : query.get(entry.getKey());
             String value = actual == null || actual.length == 0 ? null : actual[0];
+            if (!Objects.equals(entry.getValue(), value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static boolean matchesHeaders(String matchHeadersJson, Map<String, String> headers, ObjectMapper mapper) {
+        if (matchHeadersJson == null || matchHeadersJson.isBlank()) {
+            return true;
+        }
+        Map<String, String> expected;
+        try {
+            expected = mapper.readValue(matchHeadersJson, new TypeReference<Map<String, String>>() {});
+        } catch (Exception ex) {
+            return false;
+        }
+        if (expected == null || expected.isEmpty()) {
+            return true;
+        }
+        Map<String, String> actual = new HashMap<>();
+        if (headers != null) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                if (entry.getKey() != null) {
+                    actual.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue());
+                }
+            }
+        }
+        for (Map.Entry<String, String> entry : expected.entrySet()) {
+            if (entry.getKey() == null) {
+                return false;
+            }
+            String value = actual.get(entry.getKey().toLowerCase(Locale.ROOT));
             if (!Objects.equals(entry.getValue(), value)) {
                 return false;
             }

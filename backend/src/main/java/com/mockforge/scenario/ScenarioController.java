@@ -41,6 +41,7 @@ public class ScenarioController {
         e.setResponseBodyJson(req.responseBodyJson() == null ? "{}" : req.responseBodyJson());
         e.setEnabled(req.enabled() == null || req.enabled());
         e.setMatchQueryJson(req.matchQueryJson());
+        e.setMatchHeadersJson(req.matchHeadersJson());
         return repository.save(e);
     }
 
@@ -58,6 +59,7 @@ public class ScenarioController {
         e.setResponseBodyJson(req.responseBodyJson());
         e.setEnabled(req.enabled());
         e.setMatchQueryJson(req.matchQueryJson());
+        e.setMatchHeadersJson(req.matchHeadersJson());
         return repository.save(e);
     }
 
@@ -70,5 +72,6 @@ public class ScenarioController {
             String responseHeadersJson,
             String responseBodyJson,
             Boolean enabled,
-            String matchQueryJson) {}
+            String matchQueryJson,
+            String matchHeadersJson) {}
 }
