@@ -67,8 +67,13 @@ public class MockRuntimeController {
             reqHeaders.put(name, request.getHeader(name));
         }
 
+        Map<String, String> pathVars = Map.of();
         ScenarioEntity scenario = null;
         if (matched != null) {
+            Map<String, String> captured = PathMatcher.capture(matched.getPath(), path);
+            if (captured != null) {
+                pathVars = captured;
+            }
             List<ScenarioEntity> scenarios = scenarioRepository.findByEndpointIdAndEnabledTrueOrderByPriorityAsc(matched.getId());
             scenario = ScenarioSelector.select(scenarios, request.getParameterMap(), reqHeaders, objectMapper);
         }
@@ -80,7 +85,8 @@ public class MockRuntimeController {
                         scenario.getResponseBodyJson() == null ? "{}" : scenario.getResponseBodyJson(),
                         method,
                         path,
-                        request.getParameterMap());
+                        request.getParameterMap(),
+                        pathVars);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
         if (scenario != null && scenario.getResponseHeadersJson() != null) {
