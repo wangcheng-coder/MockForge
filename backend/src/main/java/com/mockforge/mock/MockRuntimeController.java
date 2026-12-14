@@ -79,8 +79,8 @@ public class MockRuntimeController {
                 pathVars = captured;
             }
             List<ScenarioEntity> scenarios = scenarioRepository.findByEndpointIdAndEnabledTrueOrderByPriorityAsc(matched.getId());
-            scenario = StickyCookie.prefer(
-                    scenarios, request.getHeader("Cookie"), request.getParameterMap(), reqHeaders, objectMapper);
+            scenario = StickyHeader.prefer(
+                    scenarios, reqHeaders, request.getHeader("Cookie"), request.getParameterMap(), objectMapper);
         }
 
         String requestBody = scenario == null ? "" : readBody(request);
@@ -112,6 +112,10 @@ public class MockRuntimeController {
             String sticky = StickyCookie.setCookie(scenario);
             if (sticky != null) {
                 headers.add(HttpHeaders.SET_COOKIE, sticky);
+            }
+            String stickyHeader = StickyHeader.headerName(scenario);
+            if (stickyHeader != null) {
+                headers.set(stickyHeader, String.valueOf(scenario.getId()));
             }
         }
         if (scenario != null && scenario.getResponseHeadersJson() != null) {

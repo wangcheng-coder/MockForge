@@ -52,6 +52,8 @@ public class ScenarioEntity {
     private Integer maxBodyBytes = 0;
     @Column(name = "echo_query", length = 80)
     private String echoQuery;
+    @Column(name = "sticky_header", length = 100)
+    private String stickyHeader;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -87,4 +89,6 @@ public class ScenarioEntity {
     public void setMaxBodyBytes(Integer maxBodyBytes) { this.maxBodyBytes = maxBodyBytes; }
     public String getEchoQuery() { return echoQuery; }
     public void setEchoQuery(String echoQuery) { this.echoQuery = echoQuery; }
+    public String getStickyHeader() { return stickyHeader; }
+    public void setStickyHeader(String stickyHeader) { this.stickyHeader = stickyHeader; }
 }

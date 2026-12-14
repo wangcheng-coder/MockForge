@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.13 — 2026-12-14
+
+### Added
+- A scenario can set `stickyHeader` to a token such as `X-Mock-Session`. The mock response sends that header with the scenario id. A later request that sends the same header stays on that enabled scenario, ahead of the sticky cookie and ahead of query and header matching. The header name is matched without regard to case. An unknown id, a blank name, or a name that is not a token falls through.
+
 ## 0.1.12 — 2026-12-14
 
 ### Added
