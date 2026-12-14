@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8 — 2026-12-14
+
+### Added
+- `DELETE /api/projects/{projectId}/logs?before=` removes request logs whose `createdAt` is strictly before that ISO-8601 instant. A log at the exact instant, or a log with no timestamp, is kept. `before` must be an instant.
+
 ## 0.1.7 — 2026-12-14
 
 ### Added
