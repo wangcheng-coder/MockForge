@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.14 — 2026-12-14
+
+### Added
+- A scenario can set `gzipBody` to true. The mock response then sends `Content-Encoding: gzip` and a gzip-compressed UTF-8 body. False, null, HTTP 413, and HTTP 429 leave the body uncompressed and do not add that header.
+
 ## 0.1.13 — 2026-12-14
 
 ### Added

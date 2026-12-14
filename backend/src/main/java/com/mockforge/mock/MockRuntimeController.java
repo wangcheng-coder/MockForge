@@ -44,7 +44,7 @@ public class MockRuntimeController {
     }
 
     @RequestMapping("/m/{projectId}/**")
-    public ResponseEntity<String> handle(@PathVariable Long projectId, HttpServletRequest request) throws Exception {
+    public ResponseEntity<byte[]> handle(@PathVariable Long projectId, HttpServletRequest request) throws Exception {
         long start = System.currentTimeMillis();
         String method = request.getMethod().toUpperCase();
         String fullPath = request.getRequestURI();
@@ -140,7 +140,12 @@ public class MockRuntimeController {
         log.setCreatedAt(Instant.now());
         logRepository.save(log);
 
-        return ResponseEntity.status(status).headers(headers).body(body);
+        byte[] payload = body.getBytes(StandardCharsets.UTF_8);
+        if (scenario != null && GzipBody.enabled(scenario.getGzipBody()) && status != 429 && status != BodyLimit.STATUS) {
+            payload = GzipBody.encode(body);
+            headers.set(HttpHeaders.CONTENT_ENCODING, GzipBody.ENCODING);
+        }
+        return ResponseEntity.status(status).headers(headers).body(payload);
     }
 
     static String readBody(HttpServletRequest request) throws IOException {
