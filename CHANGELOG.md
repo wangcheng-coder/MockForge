@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-14
+
+### Added
+- Response bodies can fill `{{request.header.X-Tenant}}`. The header name is matched without regard to case. A missing header becomes an empty string. Text copied from the raw request body is not scanned for header placeholders.
+
 ## 0.1.1 — 2026-11-24
 
 ### Fixed

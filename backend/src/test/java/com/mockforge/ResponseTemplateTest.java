@@ -54,4 +54,33 @@ class ResponseTemplateTest {
                 json);
         assertEquals("{\"body\":{\"q\":\"{{request.query.id}}\"},\"id\":\"42\"}", rendered);
     }
+
+    @Test
+    void fillsRequestHeadersIgnoringNameCaseAndSkipsMissingNames() {
+        String body = "{\"tenant\":\"{{request.header.X-Tenant}}\",\"missing\":\"{{request.header.X-Missing}}\",\"raw\":\"{{7*7}}\"}";
+        String rendered = ResponseTemplate.render(
+                body,
+                "GET",
+                "/pets",
+                Map.of(),
+                Map.of(),
+                "",
+                Map.of("x-tenant", "a$b\\c"));
+        assertEquals("{\"tenant\":\"a$b\\c\",\"missing\":\"\",\"raw\":\"{{7*7}}\"}", rendered);
+        assertEquals("", ResponseTemplate.render("{{request.header.X-Tenant}}", "GET", "/", Map.of(), Map.of(), "", null));
+    }
+
+    @Test
+    void doesNotScanHeaderPlaceholdersThatArriveInsideTheRawBody() {
+        String json = "{\"q\":\"{{request.header.X-Tenant}}\"}";
+        String rendered = ResponseTemplate.render(
+                "{\"body\":{{request.body}},\"tenant\":\"{{request.header.X-Tenant}}\"}",
+                "POST",
+                "/pets",
+                Map.of(),
+                Map.of(),
+                json,
+                Map.of("X-Tenant", "acme"));
+        assertEquals("{\"body\":{\"q\":\"{{request.header.X-Tenant}}\"},\"tenant\":\"acme\"}", rendered);
+    }
 }

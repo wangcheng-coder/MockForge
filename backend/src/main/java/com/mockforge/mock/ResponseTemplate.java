@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 public final class ResponseTemplate {
     private static final Pattern QUERY = Pattern.compile("\\{\\{request\\.query\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern PATH_VAR = Pattern.compile("\\{\\{path\\.([A-Za-z0-9_-]+)\\}\\}");
+    private static final Pattern HEADER = Pattern.compile("\\{\\{request\\.header\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern BODY_PATH = Pattern.compile("\\{\\{request\\.body\\.([^}]+)\\}\\}");
 
     private ResponseTemplate() {}
@@ -28,6 +29,17 @@ public final class ResponseTemplate {
             Map<String, String[]> query,
             Map<String, String> pathVars,
             String requestBody) {
+        return render(body, method, path, query, pathVars, requestBody, Map.of());
+    }
+
+    public static String render(
+            String body,
+            String method,
+            String path,
+            Map<String, String[]> query,
+            Map<String, String> pathVars,
+            String requestBody,
+            Map<String, String> headers) {
         if (body == null || !body.contains("{{")) {
             return body;
         }
@@ -45,9 +57,22 @@ public final class ResponseTemplate {
             String value = pathVars.get(name);
             return value == null ? "" : value;
         });
+        rendered = replace(HEADER, rendered, name -> headerValue(headers, name));
         String rawBody = requestBody == null ? "" : requestBody;
         rendered = rendered.replace("{{request.body}}", rawBody);
         return replace(BODY_PATH, rendered, expr -> JsonBodyPath.read(rawBody, expr.trim()));
+    }
+
+    private static String headerValue(Map<String, String> headers, String name) {
+        if (headers == null || name == null) {
+            return "";
+        }
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(name)) {
+                return entry.getValue() == null ? "" : entry.getValue();
+            }
+        }
+        return "";
     }
 
     private static String replace(Pattern pattern, String input, Function<String, String> values) {

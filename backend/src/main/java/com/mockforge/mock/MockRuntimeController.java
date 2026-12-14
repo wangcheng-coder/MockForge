@@ -91,7 +91,8 @@ public class MockRuntimeController {
                         path,
                         request.getParameterMap(),
                         pathVars,
-                        requestBody);
+                        requestBody,
+                        reqHeaders);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
         if (scenario != null && scenario.getResponseHeadersJson() != null) {
