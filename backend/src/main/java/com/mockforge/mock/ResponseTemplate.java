@@ -2,6 +2,7 @@ package com.mockforge.mock;
 
 import java.time.Clock;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -9,6 +10,7 @@ import java.util.regex.Pattern;
 
 public final class ResponseTemplate {
     private static final Pattern UUID_TOKEN = Pattern.compile("\\{\\{uuid\\}\\}");
+    private static final Pattern RANDOM_INT = Pattern.compile("\\{\\{randomInt\\}\\}");
     private static final Pattern QUERY = Pattern.compile("\\{\\{request\\.query\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern PATH_VAR = Pattern.compile("\\{\\{path\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern HEADER = Pattern.compile("\\{\\{request\\.header\\.([A-Za-z0-9_-]+)\\}\\}");
@@ -55,11 +57,26 @@ public final class ResponseTemplate {
             String requestBody,
             Map<String, String> headers,
             Clock clock) {
+        return render(body, method, path, query, pathVars, requestBody, headers, clock, null);
+    }
+
+    public static String render(
+            String body,
+            String method,
+            String path,
+            Map<String, String[]> query,
+            Map<String, String> pathVars,
+            String requestBody,
+            Map<String, String> headers,
+            Clock clock,
+            Random random) {
         if (body == null || !body.contains("{{")) {
             return body;
         }
         Clock source = clock == null ? Clock.systemUTC() : clock;
+        Random numbers = random == null ? new Random() : random;
         String rendered = body.replace("{{now}}", source.instant().toString());
+        rendered = replaceRandomInts(rendered, numbers);
         rendered = replaceUuids(rendered)
                 .replace("{{request.method}}", method == null ? "" : method)
                 .replace("{{request.path}}", path == null ? "" : path);
@@ -78,6 +95,16 @@ public final class ResponseTemplate {
         String rawBody = requestBody == null ? "" : requestBody;
         rendered = rendered.replace("{{request.body}}", rawBody);
         return replace(BODY_PATH, rendered, expr -> JsonBodyPath.read(rawBody, expr.trim()));
+    }
+
+    private static String replaceRandomInts(String input, Random random) {
+        Matcher matcher = RANDOM_INT.matcher(input);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(out, Integer.toString(random.nextInt(1000)));
+        }
+        matcher.appendTail(out);
+        return out.toString();
     }
 
     private static String replaceUuids(String input) {

@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -126,5 +127,28 @@ class ResponseTemplateTest {
                 "{\"t\":\"2026-12-14T06:41:00Z\",\"u\":\"2026-12-14T06:41:00Z\",\"body\":{\"t\":\"{{now}}\"},\"h\":\"{{now}}\",\"raw\":\"{{7*7}}\"}",
                 rendered);
         assertEquals("keep", ResponseTemplate.render("keep", "GET", "/", Map.of(), Map.of(), "{{now}}", Map.of(), clock));
+    }
+
+    @Test
+    void fillsRandomIntFromZeroThrough999AndLeavesCopiedRequestTextUntouched() {
+        Random expected = new Random(1);
+        int first = expected.nextInt(1000);
+        int second = expected.nextInt(1000);
+        Clock clock = Clock.fixed(Instant.parse("2026-12-14T06:41:00Z"), ZoneOffset.UTC);
+        String rendered = ResponseTemplate.render(
+                "{\"a\":{{randomInt}},\"b\":{{randomInt}},\"body\":{{request.body}},\"h\":\"{{request.header.X-N}}\",\"raw\":\"{{randomInteger}}\"}",
+                "POST",
+                "/pets",
+                Map.of(),
+                Map.of(),
+                "{\"n\":\"{{randomInt}}\"}",
+                Map.of("X-N", "{{randomInt}}"),
+                clock,
+                new Random(1));
+        assertEquals(
+                "{\"a\":" + first + ",\"b\":" + second + ",\"body\":{\"n\":\"{{randomInt}}\"},\"h\":\"{{randomInt}}\",\"raw\":\"{{randomInteger}}\"}",
+                rendered);
+        assertTrue(first >= 0 && first <= 999);
+        assertTrue(second >= 0 && second <= 999);
     }
 }

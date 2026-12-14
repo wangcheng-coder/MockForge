@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.12 — 2026-12-14
+
+### Added
+- Response bodies can fill `{{randomInt}}` with an integer from 0 through 999. Each placeholder draws its own value. Text copied from the raw request body or from a request header is not scanned for this placeholder.
+
 ## 0.1.11 — 2026-12-14
 
 ### Added
