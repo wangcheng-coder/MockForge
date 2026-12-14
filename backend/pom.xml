@@ -11,7 +11,7 @@
   </parent>
   <groupId>com.mockforge</groupId>
   <artifactId>mockforge</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.3</version>
   <name>MockForge</name>
   <properties>
     <java.version>17</java.version>

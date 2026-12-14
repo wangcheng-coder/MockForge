@@ -41,6 +41,8 @@ public class ScenarioEntity {
     @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     @Column(name = "match_headers_json", columnDefinition = "text")
     private String matchHeadersJson;
+    @Column(name = "sticky_cookie", length = 100)
+    private String stickyCookie;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -66,4 +68,6 @@ public class ScenarioEntity {
     public void setMatchQueryJson(String matchQueryJson) { this.matchQueryJson = matchQueryJson; }
     public String getMatchHeadersJson() { return matchHeadersJson; }
     public void setMatchHeadersJson(String matchHeadersJson) { this.matchHeadersJson = matchHeadersJson; }
+    public String getStickyCookie() { return stickyCookie; }
+    public void setStickyCookie(String stickyCookie) { this.stickyCookie = stickyCookie; }
 }

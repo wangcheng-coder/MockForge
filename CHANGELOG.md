@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 — 2026-12-14
+
+### Added
+- A scenario can set `stickyCookie` to a token such as `mf-scenario`. The mock response sends `Set-Cookie: mf-scenario=<scenario id>`. A later request that sends that cookie stays on the same enabled scenario, ahead of query and header matching. An unknown id, a blank name, or a name that is not a token falls through to the normal match.
+
 ## 0.1.2 — 2026-12-14
 
 ### Added

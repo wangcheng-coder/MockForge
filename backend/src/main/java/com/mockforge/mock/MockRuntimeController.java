@@ -78,7 +78,8 @@ public class MockRuntimeController {
                 pathVars = captured;
             }
             List<ScenarioEntity> scenarios = scenarioRepository.findByEndpointIdAndEnabledTrueOrderByPriorityAsc(matched.getId());
-            scenario = ScenarioSelector.select(scenarios, request.getParameterMap(), reqHeaders, objectMapper);
+            scenario = StickyCookie.prefer(
+                    scenarios, request.getHeader("Cookie"), request.getParameterMap(), reqHeaders, objectMapper);
         }
 
         int status = scenario == null ? 404 : scenario.getStatusCode();
@@ -95,6 +96,12 @@ public class MockRuntimeController {
                         reqHeaders);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
+        if (scenario != null) {
+            String sticky = StickyCookie.setCookie(scenario);
+            if (sticky != null) {
+                headers.add(HttpHeaders.SET_COOKIE, sticky);
+            }
+        }
         if (scenario != null && scenario.getResponseHeadersJson() != null) {
             Map<String, String> map = objectMapper.readValue(scenario.getResponseHeadersJson(), new TypeReference<>() {});
             map.forEach(headers::set);
