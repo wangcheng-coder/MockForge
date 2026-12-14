@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7 — 2026-12-14
+
+### Added
+- A scenario can set `matchQueryRegexJson` to regular expressions for query parameters. Each pattern must match the whole value. Exact `matchQueryJson` and header rules still apply. Invalid JSON or an invalid pattern does not match. A blank regex document does not add a constraint.
+
 ## 0.1.6 — 2026-12-14
 
 ### Added

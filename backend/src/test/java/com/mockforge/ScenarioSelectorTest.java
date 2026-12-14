@@ -54,6 +54,42 @@ class ScenarioSelectorTest {
     }
 
     @Test
+    void matchesQueryValuesWithRegularExpressions() {
+        ScenarioEntity numbered = scenario(null, "numbered");
+        numbered.setMatchQueryRegexJson("{\"status\":\"^open-\\\\d+$\"}");
+        ScenarioEntity fallback = scenario(null, "fallback");
+        ScenarioEntity selected = ScenarioSelector.select(
+                List.of(numbered, fallback), Map.of("status", new String[] {"open-42"}), mapper);
+        assertEquals("numbered", selected.getName());
+        ScenarioEntity prefix = ScenarioSelector.select(
+                List.of(numbered, fallback), Map.of("status", new String[] {"xopen-42"}), mapper);
+        assertEquals("fallback", prefix.getName());
+        ScenarioEntity missing = ScenarioSelector.select(
+                List.of(numbered, fallback), Map.of(), mapper);
+        assertEquals("fallback", missing.getName());
+
+        ScenarioEntity both = scenario("{\"kind\":\"pet\"}", "both");
+        both.setMatchQueryRegexJson("{\"status\":\"^open-\\\\d+$\"}");
+        assertEquals(
+                "fallback",
+                ScenarioSelector.select(
+                        List.of(both, fallback), Map.of("status", new String[] {"open-1"}), mapper).getName());
+        assertEquals(
+                "both",
+                ScenarioSelector.select(
+                        List.of(both, fallback),
+                        Map.of("kind", new String[] {"pet"}, "status", new String[] {"open-1"}),
+                        mapper).getName());
+
+        ScenarioEntity bad = scenario(null, "bad");
+        bad.setMatchQueryRegexJson("{\"status\":\"[\"}");
+        assertNull(ScenarioSelector.select(List.of(bad), Map.of("status", new String[] {"open"}), mapper));
+        ScenarioEntity broken = scenario(null, "broken");
+        broken.setMatchQueryRegexJson("{");
+        assertNull(ScenarioSelector.select(List.of(broken), Map.of("status", new String[] {"open"}), mapper));
+    }
+
+    @Test
     void invalidHeaderJsonDoesNotMatch() {
         ScenarioEntity bad = scenario(null, "bad");
         bad.setMatchHeadersJson("{");

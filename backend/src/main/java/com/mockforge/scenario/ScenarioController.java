@@ -41,6 +41,7 @@ public class ScenarioController {
         e.setResponseBodyJson(req.responseBodyJson() == null ? "{}" : req.responseBodyJson());
         e.setEnabled(req.enabled() == null || req.enabled());
         e.setMatchQueryJson(req.matchQueryJson());
+        e.setMatchQueryRegexJson(req.matchQueryRegexJson());
         e.setMatchHeadersJson(req.matchHeadersJson());
         e.setStickyCookie(req.stickyCookie());
         e.setRateLimit(req.rateLimit() == null ? 0 : req.rateLimit());
@@ -61,6 +62,7 @@ public class ScenarioController {
         e.setResponseBodyJson(req.responseBodyJson());
         e.setEnabled(req.enabled());
         e.setMatchQueryJson(req.matchQueryJson());
+        e.setMatchQueryRegexJson(req.matchQueryRegexJson());
         e.setMatchHeadersJson(req.matchHeadersJson());
         e.setStickyCookie(req.stickyCookie());
         e.setRateLimit(req.rateLimit() == null ? 0 : req.rateLimit());
@@ -77,6 +79,7 @@ public class ScenarioController {
             String responseBodyJson,
             Boolean enabled,
             String matchQueryJson,
+            String matchQueryRegexJson,
             String matchHeadersJson,
             String stickyCookie,
             Integer rateLimit) {}

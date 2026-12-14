@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 public final class ScenarioSelector {
     private ScenarioSelector() {}
@@ -26,6 +28,7 @@ public final class ScenarioSelector {
         }
         for (ScenarioEntity scenario : scenarios) {
             if (matches(scenario.getMatchQueryJson(), query, mapper)
+                    && matchesRegex(scenario.getMatchQueryRegexJson(), query, mapper)
                     && matchesHeaders(scenario.getMatchHeadersJson(), headers, mapper)) {
                 return scenario;
             }
@@ -50,6 +53,40 @@ public final class ScenarioSelector {
             String[] actual = query == null ? null : query.get(entry.getKey());
             String value = actual == null || actual.length == 0 ? null : actual[0];
             if (!Objects.equals(entry.getValue(), value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static boolean matchesRegex(String matchQueryRegexJson, Map<String, String[]> query, ObjectMapper mapper) {
+        if (matchQueryRegexJson == null || matchQueryRegexJson.isBlank()) {
+            return true;
+        }
+        Map<String, String> expected;
+        try {
+            expected = mapper.readValue(matchQueryRegexJson, new TypeReference<Map<String, String>>() {});
+        } catch (Exception ex) {
+            return false;
+        }
+        if (expected == null || expected.isEmpty()) {
+            return true;
+        }
+        for (Map.Entry<String, String> entry : expected.entrySet()) {
+            String pattern = entry.getValue();
+            if (pattern == null || pattern.isBlank()) {
+                return false;
+            }
+            String[] actual = query == null ? null : query.get(entry.getKey());
+            String value = actual == null || actual.length == 0 || actual[0] == null ? null : actual[0];
+            if (value == null) {
+                return false;
+            }
+            try {
+                if (!Pattern.compile(pattern).matcher(value).matches()) {
+                    return false;
+                }
+            } catch (PatternSyntaxException ex) {
                 return false;
             }
         }

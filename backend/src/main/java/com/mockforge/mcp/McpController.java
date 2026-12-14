@@ -68,6 +68,7 @@ public class McpController {
                             a.get("responseBodyJson") == null ? "{\"ok\":true}" : String.valueOf(a.get("responseBodyJson")),
                             true,
                             a.get("matchQueryJson") == null ? null : String.valueOf(a.get("matchQueryJson")),
+                            a.get("matchQueryRegexJson") == null ? null : String.valueOf(a.get("matchQueryRegexJson")),
                             a.get("matchHeadersJson") == null ? null : String.valueOf(a.get("matchHeadersJson")),
                             a.get("stickyCookie") == null ? null : String.valueOf(a.get("stickyCookie")),
                             a.get("rateLimit") == null ? 0 : ((Number) a.get("rateLimit")).intValue()));

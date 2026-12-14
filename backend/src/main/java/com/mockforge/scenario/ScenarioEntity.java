@@ -39,6 +39,9 @@ public class ScenarioEntity {
     @Column(name = "match_query_json", columnDefinition = "text")
     private String matchQueryJson;
     @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "match_query_regex_json", columnDefinition = "text")
+    private String matchQueryRegexJson;
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     @Column(name = "match_headers_json", columnDefinition = "text")
     private String matchHeadersJson;
     @Column(name = "sticky_cookie", length = 100)
@@ -68,6 +71,8 @@ public class ScenarioEntity {
     public void setEnabled(Boolean enabled) { this.enabled = enabled; }
     public String getMatchQueryJson() { return matchQueryJson; }
     public void setMatchQueryJson(String matchQueryJson) { this.matchQueryJson = matchQueryJson; }
+    public String getMatchQueryRegexJson() { return matchQueryRegexJson; }
+    public void setMatchQueryRegexJson(String matchQueryRegexJson) { this.matchQueryRegexJson = matchQueryRegexJson; }
     public String getMatchHeadersJson() { return matchHeadersJson; }
     public void setMatchHeadersJson(String matchHeadersJson) { this.matchHeadersJson = matchHeadersJson; }
     public String getStickyCookie() { return stickyCookie; }
