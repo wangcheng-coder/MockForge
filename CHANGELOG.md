@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.10 — 2026-12-14
+
+### Added
+- `POST /api/projects/{projectId}/webhooks/callback?delayMs=` is a callback stub. It waits the requested delay, capped at 10000 ms, then returns `{"status":"accepted"}`. Zero, negative, or a missing delay does not wait.
+
 ## 0.1.9 — 2026-12-14
 
 ### Added
