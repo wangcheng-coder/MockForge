@@ -83,11 +83,14 @@ public class MockRuntimeController {
                     scenarios, request.getHeader("Cookie"), request.getParameterMap(), reqHeaders, objectMapper);
         }
 
+        String requestBody = scenario == null ? "" : readBody(request);
         int status = scenario == null ? 404 : scenario.getStatusCode();
-        if (scenario != null && !rateLimits.allow(scenario.getId() == null ? null : String.valueOf(scenario.getId()), scenario.getRateLimit())) {
+        boolean tooLarge = scenario != null && !BodyLimit.allowed(requestBody.length(), scenario.getMaxBodyBytes());
+        if (tooLarge) {
+            status = BodyLimit.STATUS;
+        } else if (scenario != null && !rateLimits.allow(scenario.getId() == null ? null : String.valueOf(scenario.getId()), scenario.getRateLimit())) {
             status = 429;
         }
-        String requestBody = scenario == null ? "" : readBody(request);
         String body = scenario == null
                 ? "{\"error\":\"No matching mock endpoint\",\"method\":\"" + method + "\",\"path\":\"" + path + "\"}"
                 : ResponseTemplate.render(
@@ -98,7 +101,9 @@ public class MockRuntimeController {
                         pathVars,
                         requestBody,
                         reqHeaders);
-        if (status == 429) {
+        if (status == BodyLimit.STATUS) {
+            body = BodyLimit.BODY;
+        } else if (status == 429) {
             body = RateLimitGate.BODY;
         }
         HttpHeaders headers = new HttpHeaders();
@@ -113,7 +118,7 @@ public class MockRuntimeController {
             Map<String, String> map = objectMapper.readValue(scenario.getResponseHeadersJson(), new TypeReference<>() {});
             map.forEach(headers::set);
         }
-        if (scenario != null && status != 429 && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
+        if (scenario != null && status != 429 && status != BodyLimit.STATUS && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
             Thread.sleep(Math.min(scenario.getDelayMs(), 10000));
         }
 

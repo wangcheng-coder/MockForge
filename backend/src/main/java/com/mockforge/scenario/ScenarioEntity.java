@@ -48,6 +48,8 @@ public class ScenarioEntity {
     private String stickyCookie;
     @Column(name = "rate_limit", nullable = false)
     private Integer rateLimit = 0;
+    @Column(name = "max_body_bytes", nullable = false)
+    private Integer maxBodyBytes = 0;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -79,4 +81,6 @@ public class ScenarioEntity {
     public void setStickyCookie(String stickyCookie) { this.stickyCookie = stickyCookie; }
     public Integer getRateLimit() { return rateLimit; }
     public void setRateLimit(Integer rateLimit) { this.rateLimit = rateLimit; }
+    public Integer getMaxBodyBytes() { return maxBodyBytes; }
+    public void setMaxBodyBytes(Integer maxBodyBytes) { this.maxBodyBytes = maxBodyBytes; }
 }

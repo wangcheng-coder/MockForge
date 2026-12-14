@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9 — 2026-12-14
+
+### Added
+- A scenario can set `maxBodyBytes` to a positive limit. A larger request body returns HTTP 413 and `{"error":"body_too_large"}`, without applying the scenario delay or consuming the rate limit. Zero, negative, or a missing limit does not limit. A body of exactly that size is accepted.
+
 ## 0.1.8 — 2026-12-14
 
 ### Added

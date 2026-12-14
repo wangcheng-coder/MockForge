@@ -45,6 +45,7 @@ public class ScenarioController {
         e.setMatchHeadersJson(req.matchHeadersJson());
         e.setStickyCookie(req.stickyCookie());
         e.setRateLimit(req.rateLimit() == null ? 0 : req.rateLimit());
+        e.setMaxBodyBytes(req.maxBodyBytes() == null ? 0 : req.maxBodyBytes());
         return repository.save(e);
     }
 
@@ -66,6 +67,7 @@ public class ScenarioController {
         e.setMatchHeadersJson(req.matchHeadersJson());
         e.setStickyCookie(req.stickyCookie());
         e.setRateLimit(req.rateLimit() == null ? 0 : req.rateLimit());
+        e.setMaxBodyBytes(req.maxBodyBytes() == null ? 0 : req.maxBodyBytes());
         return repository.save(e);
     }
 
@@ -82,5 +84,6 @@ public class ScenarioController {
             String matchQueryRegexJson,
             String matchHeadersJson,
             String stickyCookie,
-            Integer rateLimit) {}
+            Integer rateLimit,
+            Integer maxBodyBytes) {}
 }
