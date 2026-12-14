@@ -14,6 +14,7 @@ MockForge helps teams generate mock servers from OpenAPI, craft scenarios, simul
 - Deterministic schema/example-based mock data (AI optional)
 - MCP-style HTTP tools under `/api/mcp/tools`
 - English + zh-CN UI
+- CORS `Access-Control-Allow-Origin` from `mockforge.cors.allowed-origins`. The default `*` reflects the request `Origin`. A comma-separated list such as `http://localhost:5173, https://app.example.com` echoes that origin only when it is in the list; any other `Origin` gets no allow-origin header. `*` cannot be mixed with a specific origin, and an entry with a path is rejected.
 
 ## Stack
 

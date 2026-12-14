@@ -40,6 +40,8 @@ springdoc:
 mockforge:
   ai:
     enabled: false
+  cors:
+    allowed-origins: "*"
 ---
 spring:
   config:
