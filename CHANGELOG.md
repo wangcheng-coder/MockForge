@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.15 — 2026-12-14
+
+### Added
+- A scenario can set `echoHeader` to a request header name. The mock response adds `X-Mock-Echo` with that header's value. Matching ignores case. A missing header sends an empty value. A blank name, or a name that is not a token, does not add the header. The response body is unchanged.
+
 ## 0.1.14 — 2026-12-14
 
 ### Added

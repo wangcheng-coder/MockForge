@@ -124,6 +124,7 @@ public class MockRuntimeController {
         }
         if (scenario != null) {
             QueryEcho.header(request.getParameterMap(), scenario.getEchoQuery()).forEach(headers::set);
+            HeaderEcho.header(reqHeaders, scenario.getEchoHeader()).forEach(headers::set);
         }
         if (scenario != null && status != 429 && status != BodyLimit.STATUS && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
             Thread.sleep(Math.min(scenario.getDelayMs(), 10000));

@@ -49,6 +49,7 @@ public class ScenarioController {
         e.setEchoQuery(blankToNull(req.echoQuery()));
         e.setStickyHeader(blankToNull(req.stickyHeader()));
         e.setGzipBody(Boolean.TRUE.equals(req.gzipBody()));
+        e.setEchoHeader(blankToNull(req.echoHeader()));
         return repository.save(e);
     }
 
@@ -74,6 +75,7 @@ public class ScenarioController {
         e.setEchoQuery(blankToNull(req.echoQuery()));
         e.setStickyHeader(blankToNull(req.stickyHeader()));
         e.setGzipBody(Boolean.TRUE.equals(req.gzipBody()));
+        e.setEchoHeader(blankToNull(req.echoHeader()));
         return repository.save(e);
     }
 
@@ -101,5 +103,6 @@ public class ScenarioController {
             Integer maxBodyBytes,
             String echoQuery,
             String stickyHeader,
-            Boolean gzipBody) {}
+            Boolean gzipBody,
+            String echoHeader) {}
 }

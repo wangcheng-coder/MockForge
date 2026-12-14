@@ -56,6 +56,8 @@ public class ScenarioEntity {
     private String stickyHeader;
     @Column(name = "gzip_body", nullable = false)
     private Boolean gzipBody = false;
+    @Column(name = "echo_header", length = 80)
+    private String echoHeader;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -95,4 +97,6 @@ public class ScenarioEntity {
     public void setStickyHeader(String stickyHeader) { this.stickyHeader = stickyHeader; }
     public Boolean getGzipBody() { return gzipBody; }
     public void setGzipBody(Boolean gzipBody) { this.gzipBody = gzipBody; }
+    public String getEchoHeader() { return echoHeader; }
+    public void setEchoHeader(String echoHeader) { this.echoHeader = echoHeader; }
 }
