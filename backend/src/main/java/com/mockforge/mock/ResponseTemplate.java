@@ -1,5 +1,6 @@
 package com.mockforge.mock;
 
+import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -42,10 +43,24 @@ public final class ResponseTemplate {
             Map<String, String> pathVars,
             String requestBody,
             Map<String, String> headers) {
+        return render(body, method, path, query, pathVars, requestBody, headers, Clock.systemUTC());
+    }
+
+    public static String render(
+            String body,
+            String method,
+            String path,
+            Map<String, String[]> query,
+            Map<String, String> pathVars,
+            String requestBody,
+            Map<String, String> headers,
+            Clock clock) {
         if (body == null || !body.contains("{{")) {
             return body;
         }
-        String rendered = replaceUuids(body)
+        Clock source = clock == null ? Clock.systemUTC() : clock;
+        String rendered = body.replace("{{now}}", source.instant().toString());
+        rendered = replaceUuids(rendered)
                 .replace("{{request.method}}", method == null ? "" : method)
                 .replace("{{request.path}}", path == null ? "" : path);
         rendered = replace(QUERY, rendered, name -> {

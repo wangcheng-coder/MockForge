@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mockforge.mock.JsonBodyPath;
 import com.mockforge.mock.ResponseTemplate;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -105,5 +108,23 @@ class ResponseTemplateTest {
                 .matcher(rendered);
         assertTrue(matcher.matches());
         assertNotEquals(matcher.group(1), matcher.group(2));
+    }
+
+    @Test
+    void fillsNowWithOneIsoInstantAndLeavesCopiedRequestTextUntouched() {
+        Clock clock = Clock.fixed(Instant.parse("2026-12-14T06:41:00Z"), ZoneOffset.UTC);
+        String rendered = ResponseTemplate.render(
+                "{\"t\":\"{{now}}\",\"u\":\"{{now}}\",\"body\":{{request.body}},\"h\":\"{{request.header.X-When}}\",\"raw\":\"{{7*7}}\"}",
+                "POST",
+                "/pets",
+                Map.of(),
+                Map.of(),
+                "{\"t\":\"{{now}}\"}",
+                Map.of("X-When", "{{now}}"),
+                clock);
+        assertEquals(
+                "{\"t\":\"2026-12-14T06:41:00Z\",\"u\":\"2026-12-14T06:41:00Z\",\"body\":{\"t\":\"{{now}}\"},\"h\":\"{{now}}\",\"raw\":\"{{7*7}}\"}",
+                rendered);
+        assertEquals("keep", ResponseTemplate.render("keep", "GET", "/", Map.of(), Map.of(), "{{now}}", Map.of(), clock));
     }
 }
