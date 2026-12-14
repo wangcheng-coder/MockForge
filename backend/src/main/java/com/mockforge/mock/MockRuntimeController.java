@@ -10,6 +10,9 @@ import com.mockforge.openapi.ApiEndpointRepository;
 import com.mockforge.scenario.ScenarioEntity;
 import com.mockforge.scenario.ScenarioRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -79,6 +82,7 @@ public class MockRuntimeController {
         }
 
         int status = scenario == null ? 404 : scenario.getStatusCode();
+        String requestBody = scenario == null ? "" : readBody(request);
         String body = scenario == null
                 ? "{\"error\":\"No matching mock endpoint\",\"method\":\"" + method + "\",\"path\":\"" + path + "\"}"
                 : ResponseTemplate.render(
@@ -86,7 +90,8 @@ public class MockRuntimeController {
                         method,
                         path,
                         request.getParameterMap(),
-                        pathVars);
+                        pathVars,
+                        requestBody);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
         if (scenario != null && scenario.getResponseHeadersJson() != null) {
@@ -109,5 +114,22 @@ public class MockRuntimeController {
         logRepository.save(log);
 
         return ResponseEntity.status(status).headers(headers).body(body);
+    }
+
+    static String readBody(HttpServletRequest request) throws IOException {
+        byte[] bytes = request.getInputStream().readAllBytes();
+        if (bytes.length == 0) {
+            return "";
+        }
+        Charset charset = StandardCharsets.UTF_8;
+        String encoding = request.getCharacterEncoding();
+        if (encoding != null && !encoding.isBlank()) {
+            try {
+                charset = Charset.forName(encoding);
+            } catch (Exception ex) {
+                charset = StandardCharsets.UTF_8;
+            }
+        }
+        return new String(bytes, charset);
     }
 }
