@@ -30,6 +30,7 @@ public class MockRuntimeController {
     private final ScenarioRepository scenarioRepository;
     private final RequestLogRepository logRepository;
     private final ObjectMapper objectMapper;
+    private final RateLimitGate rateLimits = new RateLimitGate();
 
     public MockRuntimeController(
             ApiEndpointRepository endpointRepository,
@@ -83,6 +84,9 @@ public class MockRuntimeController {
         }
 
         int status = scenario == null ? 404 : scenario.getStatusCode();
+        if (scenario != null && !rateLimits.allow(scenario.getId() == null ? null : String.valueOf(scenario.getId()), scenario.getRateLimit())) {
+            status = 429;
+        }
         String requestBody = scenario == null ? "" : readBody(request);
         String body = scenario == null
                 ? "{\"error\":\"No matching mock endpoint\",\"method\":\"" + method + "\",\"path\":\"" + path + "\"}"
@@ -94,6 +98,9 @@ public class MockRuntimeController {
                         pathVars,
                         requestBody,
                         reqHeaders);
+        if (status == 429) {
+            body = RateLimitGate.BODY;
+        }
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
         if (scenario != null) {
@@ -106,7 +113,7 @@ public class MockRuntimeController {
             Map<String, String> map = objectMapper.readValue(scenario.getResponseHeadersJson(), new TypeReference<>() {});
             map.forEach(headers::set);
         }
-        if (scenario != null && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
+        if (scenario != null && status != 429 && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
             Thread.sleep(Math.min(scenario.getDelayMs(), 10000));
         }
 

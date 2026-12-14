@@ -1,0 +1,1 @@
+ALTER TABLE mf_scenario ADD COLUMN rate_limit INT NOT NULL DEFAULT 0;

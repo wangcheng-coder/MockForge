@@ -43,6 +43,8 @@ public class ScenarioEntity {
     private String matchHeadersJson;
     @Column(name = "sticky_cookie", length = 100)
     private String stickyCookie;
+    @Column(name = "rate_limit", nullable = false)
+    private Integer rateLimit = 0;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -70,4 +72,6 @@ public class ScenarioEntity {
     public void setMatchHeadersJson(String matchHeadersJson) { this.matchHeadersJson = matchHeadersJson; }
     public String getStickyCookie() { return stickyCookie; }
     public void setStickyCookie(String stickyCookie) { this.stickyCookie = stickyCookie; }
+    public Integer getRateLimit() { return rateLimit; }
+    public void setRateLimit(Integer rateLimit) { this.rateLimit = rateLimit; }
 }

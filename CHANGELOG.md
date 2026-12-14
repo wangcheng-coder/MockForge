@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 — 2026-12-14
+
+### Added
+- A scenario can set `rateLimit` to a positive integer. That many matching requests return the scenario response. The next requests return HTTP 429 and `{"error":"rate_limited"}`, without applying the scenario delay. Zero, negative, or a missing id does not limit.
+
 ## 0.1.3 — 2026-12-14
 
 ### Added
