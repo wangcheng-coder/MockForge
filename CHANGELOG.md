@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.16 — 2026-12-14
+
+### Added
+- Response bodies can fill `{{randomBool}}` with `true` or `false`. Each placeholder draws its own value. Text copied from the raw request body or from a request header is not scanned for this placeholder.
+
 ## 0.1.15 — 2026-12-14
 
 ### Added

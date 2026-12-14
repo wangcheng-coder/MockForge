@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 public final class ResponseTemplate {
     private static final Pattern UUID_TOKEN = Pattern.compile("\\{\\{uuid\\}\\}");
     private static final Pattern RANDOM_INT = Pattern.compile("\\{\\{randomInt\\}\\}");
+    private static final Pattern RANDOM_BOOL = Pattern.compile("\\{\\{randomBool\\}\\}");
     private static final Pattern QUERY = Pattern.compile("\\{\\{request\\.query\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern PATH_VAR = Pattern.compile("\\{\\{path\\.([A-Za-z0-9_-]+)\\}\\}");
     private static final Pattern HEADER = Pattern.compile("\\{\\{request\\.header\\.([A-Za-z0-9_-]+)\\}\\}");
@@ -77,6 +78,7 @@ public final class ResponseTemplate {
         Random numbers = random == null ? new Random() : random;
         String rendered = body.replace("{{now}}", source.instant().toString());
         rendered = replaceRandomInts(rendered, numbers);
+        rendered = replaceRandomBools(rendered, numbers);
         rendered = replaceUuids(rendered)
                 .replace("{{request.method}}", method == null ? "" : method)
                 .replace("{{request.path}}", path == null ? "" : path);
@@ -102,6 +104,16 @@ public final class ResponseTemplate {
         StringBuilder out = new StringBuilder();
         while (matcher.find()) {
             matcher.appendReplacement(out, Integer.toString(random.nextInt(1000)));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static String replaceRandomBools(String input, Random random) {
+        Matcher matcher = RANDOM_BOOL.matcher(input);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(out, random.nextBoolean() ? "true" : "false");
         }
         matcher.appendTail(out);
         return out.toString();

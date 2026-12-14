@@ -151,4 +151,25 @@ class ResponseTemplateTest {
         assertTrue(first >= 0 && first <= 999);
         assertTrue(second >= 0 && second <= 999);
     }
+
+    @Test
+    void fillsRandomBoolAndLeavesCopiedRequestTextUntouched() {
+        Random expected = new Random(2);
+        boolean first = expected.nextBoolean();
+        boolean second = expected.nextBoolean();
+        Clock clock = Clock.fixed(Instant.parse("2026-12-14T06:41:00Z"), ZoneOffset.UTC);
+        String rendered = ResponseTemplate.render(
+                "{\"a\":{{randomBool}},\"b\":{{randomBool}},\"body\":{{request.body}},\"h\":\"{{request.header.X-B}}\",\"raw\":\"{{randomBoolean}}\"}",
+                "POST",
+                "/pets",
+                Map.of(),
+                Map.of(),
+                "{\"b\":\"{{randomBool}}\"}",
+                Map.of("X-B", "{{randomBool}}"),
+                clock,
+                new Random(2));
+        assertEquals(
+                "{\"a\":" + first + ",\"b\":" + second + ",\"body\":{\"b\":\"{{randomBool}}\"},\"h\":\"{{randomBool}}\",\"raw\":\"{{randomBoolean}}\"}",
+                rendered);
+    }
 }
