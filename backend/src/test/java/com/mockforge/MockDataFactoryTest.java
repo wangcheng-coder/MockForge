@@ -8,6 +8,12 @@ import org.junit.jupiter.api.Test;
 
 class MockDataFactoryTest {
     @Test
+    void explicitNullTypeProducesJsonNullEvenInsideAnArray() {
+        assertEquals("null", MockDataFactory.fromSchema("{\"type\":\"null\"}"));
+        assertEquals("[null]", MockDataFactory.fromSchema("{\"type\":\"array\",\"items\":{\"type\":\"null\"}}"));
+    }
+
+    @Test
     void constantKeywordsRetainTheirJsonValueIncludingNull() {
         assertEquals("false", MockDataFactory.fromSchema("{\"type\":\"boolean\",\"const\":false}"));
         assertEquals("{\"kind\":\"invoice\",\"detail\":null}", MockDataFactory.fromSchema(

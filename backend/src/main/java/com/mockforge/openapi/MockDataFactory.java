@@ -45,6 +45,7 @@ public final class MockDataFactory {
         }
         String type = schema.path("type").asText("object");
         return switch (type) {
+            case "null" -> MAPPER.getNodeFactory().nullNode();
             case "object" -> objectFrom(schema);
             case "array" -> {
                 ArrayNode arr = MAPPER.createArrayNode();
