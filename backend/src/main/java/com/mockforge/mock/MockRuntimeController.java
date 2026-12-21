@@ -47,12 +47,11 @@ public class MockRuntimeController {
     public ResponseEntity<byte[]> handle(@PathVariable Long projectId, HttpServletRequest request) throws Exception {
         long start = System.currentTimeMillis();
         String method = request.getMethod().toUpperCase();
-        String fullPath = request.getRequestURI();
-        String prefix = "/m/" + projectId;
-        String path = fullPath.substring(prefix.length());
-        if (path.isEmpty()) {
-            path = "/";
-        }
+        // Keep the original raw route for logging and templates, but exclude the
+        // servlet context and the project segment as it appeared in the URI.
+        String mappedPath = request.getRequestURI().substring(request.getContextPath().length());
+        int routeStart = mappedPath.indexOf('/', "/m/".length());
+        String path = routeStart < 0 ? "/" : mappedPath.substring(routeStart);
 
         ApiEndpointEntity matched = null;
         for (ApiEndpointEntity ep : endpointRepository.findByProjectIdAndMethod(projectId, method)) {
