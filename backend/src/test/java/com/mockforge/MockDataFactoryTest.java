@@ -8,6 +8,13 @@ import org.junit.jupiter.api.Test;
 
 class MockDataFactoryTest {
     @Test
+    void typedDictionariesUseTheirValueSchemaRatherThanPlaceholderFields() {
+        assertEquals("{\"key\":true}", MockDataFactory.fromSchema("{\"type\":\"object\",\"additionalProperties\":{\"type\":\"boolean\"}}"));
+        assertEquals("{\"key\":[3]}", MockDataFactory.fromSchema("{\"additionalProperties\":{\"type\":\"array\",\"items\":{\"enum\":[3,5]}}}"));
+        assertEquals("{\"fixed\":true}", MockDataFactory.fromSchema("{\"properties\":{\"fixed\":{\"type\":\"boolean\"}},\"additionalProperties\":{\"type\":\"integer\"}}"));
+    }
+
+    @Test
     void closedObjectSchemasDoNotInventExtraProperties() {
         assertEquals("{}", MockDataFactory.fromSchema("{\"type\":\"object\",\"additionalProperties\":false}"));
         assertEquals("[{}]", MockDataFactory.fromSchema("{\"type\":\"array\",\"items\":{\"properties\":{},\"additionalProperties\":false}}"));

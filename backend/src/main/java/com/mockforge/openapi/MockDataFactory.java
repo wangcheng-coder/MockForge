@@ -85,7 +85,9 @@ public final class MockDataFactory {
             props.fields().forEachRemaining(e -> obj.set(e.getKey(), fromSchemaNode(e.getValue())));
         }
         JsonNode additionalProperties = schema.path("additionalProperties");
-        if (obj.isEmpty() && !(additionalProperties.isBoolean() && !additionalProperties.booleanValue())) {
+        if (obj.isEmpty() && additionalProperties.isObject()) {
+            obj.set("key", fromSchemaNode(additionalProperties));
+        } else if (obj.isEmpty() && !(additionalProperties.isBoolean() && !additionalProperties.booleanValue())) {
             obj.put("id", 1);
             obj.put("name", "sample");
         }
