@@ -63,6 +63,18 @@ class OpenApiImportServiceTest {
     }
 
     @Test
+    void selectsFirstInlineValueWithoutResolvingExternalExamples() {
+        var endpoint = previewResponses("""
+                {"200":{"content":{"application/json":{"examples":{
+                    "linked":{"externalValue":"urn:example"},
+                    "firstInline":{"value":false},
+                    "later":{"value":3}
+                }}}}}
+                """).endpoints().get(0);
+        assertEquals("false", endpoint.exampleJson());
+    }
+
+    @Test
     void responseClassProducesAValidRepresentativeStatus() {
         assertEquals(400, previewResponses("{\"4XX\":{}}").endpoints().get(0).defaultStatus());
         assertEquals(200, previewResponses("{\"default\":{}}").endpoints().get(0).defaultStatus());

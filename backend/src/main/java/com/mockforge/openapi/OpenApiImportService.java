@@ -145,11 +145,13 @@ public class OpenApiImportService {
                         JsonNode ex = contentNode.get("example");
                         if (ex != null && !ex.isNull()) {
                             example = ex.toString();
-                        } else if (contentNode.path("examples").isObject() && contentNode.path("examples").fieldNames().hasNext()) {
-                            String first = contentNode.path("examples").fieldNames().next();
-                            JsonNode val = contentNode.path("examples").path(first).path("value");
-                            if (!val.isMissingNode()) {
-                                example = val.toString();
+                        } else if (contentNode.path("examples").isObject()) {
+                            for (JsonNode candidate : contentNode.path("examples")) {
+                                JsonNode value = candidate.get("value");
+                                if (value != null) {
+                                    example = value.toString();
+                                    break;
+                                }
                             }
                         }
                     }
