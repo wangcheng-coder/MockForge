@@ -130,23 +130,9 @@ public class OpenApiImportService {
                 String operationId = text(op, "operationId");
                 String summary = text(op, "summary");
                 JsonNode responses = op.path("responses");
-                int status = 200;
-                JsonNode responseNode = null;
-                if (responses.has("200")) {
-                    responseNode = responses.get("200");
-                    status = 200;
-                } else if (responses.has("201")) {
-                    responseNode = responses.get("201");
-                    status = 201;
-                } else if (responses.fieldNames().hasNext()) {
-                    String code = responses.fieldNames().next();
-                    responseNode = responses.get(code);
-                    try {
-                        status = Integer.parseInt(code.replaceAll("[^0-9]", "200"));
-                    } catch (Exception ignored) {
-                        status = 200;
-                    }
-                }
+                String code = preferredResponseKey(responses);
+                JsonNode responseNode = code == null ? null : responses.get(code);
+                int status = representativeStatus(code);
                 String responseSchema = null;
                 String example = null;
                 if (responseNode != null) {
@@ -177,6 +163,25 @@ public class OpenApiImportService {
             }
         }
         return list;
+    }
+
+    // Prefer a concrete success response to a wildcard or an error listed first.
+    private static String preferredResponseKey(JsonNode responses) {
+        if (responses.has("200")) return "200";
+        if (responses.has("201")) return "201";
+        String fallback = null;
+        for (var keys = responses.fieldNames(); keys.hasNext();) {
+            String key = keys.next();
+            if (key.matches("2[0-9]{2}")) return key;
+            if (fallback == null) fallback = key;
+        }
+        return responses.has("2XX") ? "2XX" : fallback;
+    }
+
+    private static int representativeStatus(String code) {
+        if (code != null && code.matches("[1-5][0-9]{2}")) return Integer.parseInt(code);
+        if (code != null && code.matches("[1-5]XX")) return (code.charAt(0) - '0') * 100;
+        return 200;
     }
 
     private static String text(JsonNode node, String field) {
