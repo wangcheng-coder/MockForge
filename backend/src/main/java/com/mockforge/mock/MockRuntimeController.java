@@ -85,9 +85,12 @@ public class MockRuntimeController {
         String requestBody = scenario == null ? "" : readBody(request);
         int status = scenario == null ? 404 : scenario.getStatusCode();
         boolean tooLarge = scenario != null && !BodyLimit.allowed(requestBody.length(), scenario.getMaxBodyBytes());
+        boolean rateLimited = !tooLarge && scenario != null
+                && !rateLimits.allow(scenario.getId() == null ? null : String.valueOf(scenario.getId()), scenario.getRateLimit());
+        boolean blocked = tooLarge || rateLimited;
         if (tooLarge) {
             status = BodyLimit.STATUS;
-        } else if (scenario != null && !rateLimits.allow(scenario.getId() == null ? null : String.valueOf(scenario.getId()), scenario.getRateLimit())) {
+        } else if (rateLimited) {
             status = 429;
         }
         String body = scenario == null
@@ -100,9 +103,9 @@ public class MockRuntimeController {
                         pathVars,
                         requestBody,
                         reqHeaders);
-        if (status == BodyLimit.STATUS) {
+        if (tooLarge) {
             body = BodyLimit.BODY;
-        } else if (status == 429) {
+        } else if (rateLimited) {
             body = RateLimitGate.BODY;
         }
         HttpHeaders headers = new HttpHeaders();
@@ -125,7 +128,7 @@ public class MockRuntimeController {
             QueryEcho.header(request.getParameterMap(), scenario.getEchoQuery()).forEach(headers::set);
             HeaderEcho.header(reqHeaders, scenario.getEchoHeader()).forEach(headers::set);
         }
-        if (scenario != null && status != 429 && status != BodyLimit.STATUS && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
+        if (scenario != null && !blocked && scenario.getDelayMs() != null && scenario.getDelayMs() > 0) {
             Thread.sleep(Math.min(scenario.getDelayMs(), 10000));
         }
 
@@ -141,7 +144,7 @@ public class MockRuntimeController {
         logRepository.save(log);
 
         byte[] payload = body.getBytes(StandardCharsets.UTF_8);
-        if (scenario != null && GzipBody.enabled(scenario.getGzipBody()) && status != 429 && status != BodyLimit.STATUS) {
+        if (scenario != null && GzipBody.enabled(scenario.getGzipBody()) && !blocked) {
             payload = GzipBody.encode(body);
             headers.set(HttpHeaders.CONTENT_ENCODING, GzipBody.ENCODING);
         }
