@@ -22,6 +22,15 @@ class MockDataFactoryTest {
     }
 
     @Test
+    void generatesNumbersWithinInclusiveBoundsWithoutIntTruncation() {
+        assertEquals("1.125", MockDataFactory.fromSchema("{\"type\":\"number\",\"minimum\":1.125}"));
+        assertEquals("3", MockDataFactory.fromSchema("{\"type\":\"integer\",\"minimum\":2.25}"));
+        assertEquals("3000000000", MockDataFactory.fromSchema("{\"type\":\"integer\",\"minimum\":3000000000}"));
+        assertEquals("-3", MockDataFactory.fromSchema("{\"type\":\"integer\",\"maximum\":-2.25}"));
+        assertEquals("1", MockDataFactory.fromSchema("{\"type\":\"integer\",\"maximum\":50}"));
+    }
+
+    @Test
     void buildsObjectFromSchema() {
         String json = MockDataFactory.fromSchema("{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"}}}");
         assertTrue(json.contains("id"));

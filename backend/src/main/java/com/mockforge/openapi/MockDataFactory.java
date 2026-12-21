@@ -1,12 +1,16 @@
 package com.mockforge.openapi;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public final class MockDataFactory {
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     private MockDataFactory() {}
 
@@ -44,7 +48,7 @@ public final class MockDataFactory {
                 arr.add(fromSchemaNode(schema.path("items")));
                 yield arr;
             }
-            case "integer", "number" -> MAPPER.getNodeFactory().numberNode(schema.path("minimum").asInt(1));
+            case "integer", "number" -> numericExample(schema, "integer".equals(type));
             case "boolean" -> MAPPER.getNodeFactory().booleanNode(true);
             case "string" -> {
                 String format = schema.path("format").asText("");
@@ -58,6 +62,20 @@ public final class MockDataFactory {
             }
             default -> MAPPER.getNodeFactory().textNode("sample");
         };
+    }
+
+    private static JsonNode numericExample(JsonNode schema, boolean integer) {
+        JsonNode min = schema.path("minimum");
+        JsonNode max = schema.path("maximum");
+        BigDecimal value = min.isNumber() ? min.decimalValue() : BigDecimal.ONE;
+        if (integer) {
+            value = value.setScale(0, RoundingMode.CEILING);
+        }
+        if (max.isNumber() && value.compareTo(max.decimalValue()) > 0) {
+            value = integer ? max.decimalValue().setScale(0, RoundingMode.FLOOR) : max.decimalValue();
+        }
+        return integer ? MAPPER.getNodeFactory().numberNode(value.toBigIntegerExact())
+                : MAPPER.getNodeFactory().numberNode(value);
     }
 
     private static ObjectNode objectFrom(JsonNode schema) {
