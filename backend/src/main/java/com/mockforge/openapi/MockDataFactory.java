@@ -32,6 +32,10 @@ public final class MockDataFactory {
         if (schema.has("default")) {
             return schema.get("default");
         }
+        JsonNode allowed = schema.path("enum");
+        if (allowed.isArray() && !allowed.isEmpty()) {
+            return allowed.get(0);
+        }
         String type = schema.path("type").asText("object");
         return switch (type) {
             case "object" -> objectFrom(schema);
@@ -43,9 +47,6 @@ public final class MockDataFactory {
             case "integer", "number" -> MAPPER.getNodeFactory().numberNode(schema.path("minimum").asInt(1));
             case "boolean" -> MAPPER.getNodeFactory().booleanNode(true);
             case "string" -> {
-                if (schema.has("enum") && schema.get("enum").isArray() && !schema.get("enum").isEmpty()) {
-                    yield schema.get("enum").get(0);
-                }
                 String format = schema.path("format").asText("");
                 yield MAPPER.getNodeFactory().textNode(switch (format) {
                     case "date" -> "2026-01-01";
