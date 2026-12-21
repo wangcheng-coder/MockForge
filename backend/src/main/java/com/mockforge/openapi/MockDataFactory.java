@@ -33,6 +33,9 @@ public final class MockDataFactory {
         if (schema.has("example")) {
             return schema.get("example");
         }
+        if (schema.has("const")) {
+            return schema.get("const");
+        }
         if (schema.has("default")) {
             return schema.get("default");
         }

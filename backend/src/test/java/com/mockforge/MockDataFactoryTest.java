@@ -8,6 +8,13 @@ import org.junit.jupiter.api.Test;
 
 class MockDataFactoryTest {
     @Test
+    void constantKeywordsRetainTheirJsonValueIncludingNull() {
+        assertEquals("false", MockDataFactory.fromSchema("{\"type\":\"boolean\",\"const\":false}"));
+        assertEquals("{\"kind\":\"invoice\",\"detail\":null}", MockDataFactory.fromSchema(
+                "{\"properties\":{\"kind\":{\"const\":\"invoice\"},\"detail\":{\"const\":null}}}"));
+    }
+
+    @Test
     void typedDictionariesUseTheirValueSchemaRatherThanPlaceholderFields() {
         assertEquals("{\"key\":true}", MockDataFactory.fromSchema("{\"type\":\"object\",\"additionalProperties\":{\"type\":\"boolean\"}}"));
         assertEquals("{\"key\":[3]}", MockDataFactory.fromSchema("{\"additionalProperties\":{\"type\":\"array\",\"items\":{\"enum\":[3,5]}}}"));
