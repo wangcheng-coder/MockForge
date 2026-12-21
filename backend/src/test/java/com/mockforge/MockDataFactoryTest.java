@@ -8,6 +8,14 @@ import org.junit.jupiter.api.Test;
 
 class MockDataFactoryTest {
     @Test
+    void closedObjectSchemasDoNotInventExtraProperties() {
+        assertEquals("{}", MockDataFactory.fromSchema("{\"type\":\"object\",\"additionalProperties\":false}"));
+        assertEquals("[{}]", MockDataFactory.fromSchema("{\"type\":\"array\",\"items\":{\"properties\":{},\"additionalProperties\":false}}"));
+        assertEquals("{\"code\":1}", MockDataFactory.fromSchema("{\"properties\":{\"code\":{\"type\":\"integer\"}},\"additionalProperties\":false}"));
+        assertTrue(MockDataFactory.fromSchema("{\"type\":\"object\"}").contains("\"name\""));
+    }
+
+    @Test
     void choosesAnAllowedValueForNonStringEnums() {
         assertEquals("403", MockDataFactory.fromSchema("{\"type\":\"integer\",\"enum\":[403,404]}"));
         assertEquals("false", MockDataFactory.fromSchema("{\"type\":\"boolean\",\"enum\":[false]}"));
